@@ -16,5 +16,12 @@
   "gold_annotator_2": "gold_300_annotator_2.csv",
   "labeled_row_count": 23520,
   "autolabel_model": "facebook/bart-large-mnli",
-  "labeled_at_utc": "2026-12-10T12:33:13.489591+00:00"
+  "labeled_at_utc": "2026-12-10T12:33:13.489591+00:00",
+  "sna_nodes": 9632,
+  "sna_edges": 21872,
+  "sna_density": 0.000236,
+  "sna_stance_assortativity": 0.0526,
+  "sna_top_actor": "d71c15c7188a8273",
+  "sna_completed_at_utc": "2026-12-11T14:19:42.541684+00:00",
+  "sna_giant_component_nodes": 9628
 }
