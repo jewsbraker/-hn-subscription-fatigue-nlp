@@ -1,4 +1,4 @@
-# Hacker News Subscription Fatigue: 4-Class Stance Classification & Social Network Analysis (`hn-subscription-fatigue-nlp`)
+# (version 1, placeholder)Hacker News Subscription Fatigue: 4-Class Stance Classification & Social Network Analysis (`hn-subscription-fatigue-nlp`)
 
 End-to-end Natural Language Processing (NLP) and Social Network Analysis (SNA) pipeline analyzing consumer sentiment, *subscription fatigue*, and *vendor lock-in* across 23,526 Hacker News comments from 98 discussion threads.
 
