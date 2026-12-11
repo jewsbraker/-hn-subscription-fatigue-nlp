@@ -1,0 +1,20 @@
+{
+  "project": "Subscription Fatigue & Consumer Trust Across Price-Sensitivity Segments",
+  "platform": "Hacker News (Algolia API)",
+  "active_dataset": "hn_subscription_fatigue_clean.csv",
+  "row_count": 23526,
+  "thread_count": 98,
+  "target_labels": [
+    "Dissatisfied",
+    "Satisfied",
+    "Resigned/Lock-in",
+    "Neutral"
+  ],
+  "generated_at_utc": "2026-12-10T11:55:17.866512+00:00",
+  "labeled_dataset": "hn_subscription_fatigue_labeled.csv",
+  "gold_annotator_1": "gold_300_annotator_1.csv",
+  "gold_annotator_2": "gold_300_annotator_2.csv",
+  "labeled_row_count": 23520,
+  "autolabel_model": "facebook/bart-large-mnli",
+  "labeled_at_utc": "2026-12-10T12:33:13.489591+00:00"
+}
