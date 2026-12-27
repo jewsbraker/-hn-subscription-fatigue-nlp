@@ -25,7 +25,7 @@ Unlike standard 3-class sentiment analysis (Positive/Negative/Neutral), this stu
 - **Human-in-the-Loop Gold Standard (300 Stratified Samples):**
   - **Independent Human Annotators:** Manual annotation by team members (`Annotator 1` & `Annotator 2`) to establish inter-rater reliability (**Cohen's kappa >= 0.60**).
   - **Dual-LLM Benchmark & Adjudication:** Pre-annotation using local `llama3.1:8b` and `qwen2.5-coder:7b` via Ollama for *Human-vs-LLM* empirical comparison and tie-breaking during adjudication.
-- **Current Validation Metrics:** Cohen's Kappa = `TBD` | Silver Auto-Label Accuracy = `TBD` | Auto-Label Error Rate = `TBD`
+- **Current Validation Metrics:** Cohen's Kappa = `0.3461` | Silver Auto-Label Accuracy = `65.67%` | Auto-Label Error Rate = `34.33%`
 
 ---
 

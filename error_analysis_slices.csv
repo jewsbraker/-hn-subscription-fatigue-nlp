@@ -1,0 +1,5 @@
+Slice,Count,Accuracy_pct,Macro_F1_pct
+Short comments (<= 20 words),83,62.65,37.64
+Long comments (> 20 words),217,61.75,43.62
+Mentions price/cost/fee,95,61.05,36.0
+No explicit price mention,205,62.44,45.22

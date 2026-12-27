@@ -1,0 +1,16 @@
+{
+  "best_model": "Transformer (distilroberta-base)",
+  "runner_up_model": "Transformer (bert-base-uncased)",
+  "mcnemar": {
+    "a_only_correct": 26,
+    "b_only_correct": 16,
+    "chi2_stat": 1.9286,
+    "p_value": 0.1649
+  },
+  "bootstrap_macro_f1_diff": {
+    "mean_diff_macro_f1_pct": 0.8915,
+    "ci_95_low_pct": -5.0845,
+    "ci_95_high_pct": 6.4644,
+    "n_bootstrap": 1000
+  }
+}

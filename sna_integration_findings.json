@@ -1,0 +1,50 @@
+{
+  "note": "Predictions are classifier model outputs; all findings represent statistical associations, not causal effects.",
+  "community_comparison": {
+    "louvain_res_1_0": {
+      "communities": 46,
+      "modularity": 0.6115
+    },
+    "louvain_res_1_5": {
+      "communities": 68,
+      "modularity": 0.6094
+    }
+  },
+  "finding_1_community_stance_variation": {
+    "0": {
+      "Dissatisfied": 27.63,
+      "Neutral": 63.25,
+      "Resigned/Lock-in": 1.21,
+      "Satisfied": 7.92
+    },
+    "1": {
+      "Dissatisfied": 29.12,
+      "Neutral": 61.5,
+      "Resigned/Lock-in": 2.27,
+      "Satisfied": 7.11
+    },
+    "2": {
+      "Dissatisfied": 26.79,
+      "Neutral": 65.76,
+      "Resigned/Lock-in": 2.45,
+      "Satisfied": 5.0
+    },
+    "3": {
+      "Dissatisfied": 10.17,
+      "Neutral": 62.66,
+      "Resigned/Lock-in": 4.81,
+      "Satisfied": 22.37
+    },
+    "4": {
+      "Dissatisfied": 28.59,
+      "Neutral": 64.17,
+      "Resigned/Lock-in": 1.21,
+      "Satisfied": 6.03
+    }
+  },
+  "finding_2_central_and_bridge_vs_peripheral_dissatisfied_pct": {
+    "top50_central_dissatisfied_pct": 14.91,
+    "top50_bridge_dissatisfied_pct": 25.69,
+    "peripheral_dissatisfied_pct": 27.49
+  }
+}

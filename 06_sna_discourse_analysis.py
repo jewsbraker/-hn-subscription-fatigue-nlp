@@ -71,6 +71,26 @@ def main():
     df = pd.read_csv(INPUT_FILE)
     author_col, parent_col, label_col = detect_columns(df)
 
+    # Gunakan prediksi classifier terbaik (models/transformer_best/) pada seluruh komentar untuk Integrasi
+    best_tr_dir = BASE_DIR / "models" / "transformer_best"
+    if best_tr_dir.exists() and "text" in df.columns:
+        import torch
+        from transformers import AutoModelForSequenceClassification, AutoTokenizer
+
+        device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+        tok = AutoTokenizer.from_pretrained(str(best_tr_dir))
+        mod = AutoModelForSequenceClassification.from_pretrained(str(best_tr_dir)).to(device)
+        mod.eval()
+        texts = df["text"].fillna("").astype(str).tolist()
+        preds = []
+        with torch.no_grad():
+            for i in range(0, len(texts), 64):
+                enc = tok(texts[i : i + 64], truncation=True, padding=True, max_length=160, return_tensors="pt").to(device)
+                logits = mod(**enc).logits
+                preds.extend([mod.config.id2label[idx] for idx in torch.argmax(logits, dim=-1).cpu().tolist()])
+        df["predicted_stance"] = preds
+        label_col = "predicted_stance"
+
     user_stance = df.groupby(author_col)[label_col].apply(compute_dominant_non_neutral_stance).to_dict()
 
     G = nx.DiGraph()
@@ -106,14 +126,54 @@ def main():
     G.remove_nodes_from(list(nx.isolates(G)))
     log_step(1, 4, f"OK graph built: {G.number_of_nodes():,} nodes, {G.number_of_edges():,} edges", "OK", time.perf_counter() - t0)
 
-    # STEP 2: Centrality, Assortativity & Cross-Stance Interaction Matrix
+    # STEP 2: Centrality (>= 4 measures), Components, Community Detection & Bridge Accounts
     t1 = time.perf_counter()
-    log_step(2, 4, "START centrality, assortativity & stance-flow matrix", "RUN")
+    log_step(2, 4, "START centrality (5x), components, communities & bridges", "RUN")
     in_deg = nx.in_degree_centrality(G)
+    out_deg = nx.out_degree_centrality(G)
     pagerank = nx.pagerank(G, weight="weight")
     betweenness = nx.betweenness_centrality(G, k=min(350, G.number_of_nodes()), seed=42)
+    try:
+        eigenvector = nx.eigenvector_centrality(G.to_undirected(), max_iter=500, weight="weight")
+    except Exception:
+        eigenvector = {n: 0.0 for n in G.nodes()}
+
     assortativity = nx.attribute_assortativity_coefficient(G, "stance")
     density = nx.density(G)
+    num_wcc = nx.number_weakly_connected_components(G)
+    num_scc = nx.number_strongly_connected_components(G)
+
+    # Community detection: compare 2 Louvain resolutions (1.0 vs 1.5)
+    U = G.to_undirected()
+    comms_r1 = nx.community.louvain_communities(U, weight="weight", resolution=1.0, seed=42)
+    mod_r1 = float(nx.community.modularity(U, comms_r1, weight="weight"))
+    comms_r15 = nx.community.louvain_communities(U, weight="weight", resolution=1.5, seed=42)
+    mod_r15 = float(nx.community.modularity(U, comms_r15, weight="weight"))
+
+    node_to_comm = {}
+    for cid, cnodes in enumerate(sorted(comms_r1, key=len, reverse=True)):
+        for n in cnodes:
+            node_to_comm[n] = cid
+            G.nodes[n]["community"] = cid
+
+    # Bridge accounts: high betweenness & neighbors spanning >= 2 communities
+    bridge_records = []
+    for n in G.nodes():
+        nbrs = set(G.predecessors(n)) | set(G.successors(n))
+        nbr_comms = {node_to_comm.get(nb, -1) for nb in nbrs} - {-1}
+        if len(nbr_comms) >= 2 and betweenness[n] > 0:
+            bridge_records.append({
+                "hashed_user_id": n,
+                "community_id": node_to_comm.get(n, -1),
+                "communities_bridged": len(nbr_comms),
+                "betweenness_centrality": round(betweenness[n], 6),
+                "pagerank": round(pagerank[n], 6),
+                "dominant_stance": G.nodes[n].get("stance", "Neutral"),
+            })
+    bridge_df = pd.DataFrame(bridge_records).sort_values(
+        by=["communities_bridged", "betweenness_centrality"], ascending=[False, False]
+    ).reset_index(drop=True)
+    bridge_df.head(25).to_csv(BASE_DIR / "sna_bridge_accounts.csv", index=False, encoding="utf-8")
 
     # Matriks interaksi antar-sentimen (Siapa membalas siapa)
     stance_flows = []
@@ -126,7 +186,46 @@ def main():
     flow_df = pd.DataFrame(stance_flows)
     flow_matrix = flow_df.pivot_table(index="from_stance", columns="to_stance", values="replies", aggfunc="sum", fill_value=0)
     flow_matrix.to_csv(BASE_DIR / "sna_stance_interaction_matrix.csv")
-    log_step(2, 4, f"OK assortativity = {assortativity:.4f}, saved interaction matrix", "OK", time.perf_counter() - t1)
+
+    # Integrasi Konten + Jaringan (Wajib >= 2 Temuan; dinyatakan sebagai asosiasi)
+    df_int = df.copy()
+    df_int["community_id"] = df_int[author_col].astype(str).map(node_to_comm).fillna(-1).astype(int)
+    top5_comms = [c for c in pd.Series(list(node_to_comm.values())).value_counts().head(5).index]
+    comm_stance_df = (
+        df_int[df_int["community_id"].isin(top5_comms)]
+        .groupby(["community_id", label_col])
+        .size()
+        .unstack(fill_value=0)
+    )
+    comm_stance_pct = comm_stance_df.div(comm_stance_df.sum(axis=1), axis=0) * 100.0
+    comm_stance_pct.round(2).to_csv(BASE_DIR / "sna_community_stance_distribution.csv")
+
+    top50_ids = set(sorted(pagerank, key=pagerank.get, reverse=True)[:50])
+    central_mask = df_int[author_col].astype(str).isin(top50_ids)
+    central_dissat = float((df_int[central_mask][label_col] == "Dissatisfied").mean() * 100.0) if central_mask.any() else 0.0
+    periph_dissat = float((df_int[~central_mask][label_col] == "Dissatisfied").mean() * 100.0) if (~central_mask).any() else 0.0
+
+    bridge_ids = set(bridge_df.head(50)["hashed_user_id"]) if not bridge_df.empty else set()
+    bridge_mask = df_int[author_col].astype(str).isin(bridge_ids)
+    bridge_dissat = float((df_int[bridge_mask][label_col] == "Dissatisfied").mean() * 100.0) if bridge_mask.any() else 0.0
+
+    integration_findings = {
+        "note": "Predictions are classifier model outputs; all findings represent statistical associations, not causal effects.",
+        "community_comparison": {
+            "louvain_res_1_0": {"communities": len(comms_r1), "modularity": round(mod_r1, 4)},
+            "louvain_res_1_5": {"communities": len(comms_r15), "modularity": round(mod_r15, 4)},
+        },
+        "finding_1_community_stance_variation": comm_stance_pct.round(2).to_dict(orient="index"),
+        "finding_2_central_and_bridge_vs_peripheral_dissatisfied_pct": {
+            "top50_central_dissatisfied_pct": round(central_dissat, 2),
+            "top50_bridge_dissatisfied_pct": round(bridge_dissat, 2),
+            "peripheral_dissatisfied_pct": round(periph_dissat, 2),
+        },
+    }
+    with open(BASE_DIR / "sna_integration_findings.json", "w", encoding="utf-8") as f:
+        json.dump(integration_findings, f, indent=2)
+
+    log_step(2, 4, f"OK modularity r1={mod_r1:.4f} ({len(comms_r1)} comms), r1.5={mod_r15:.4f} ({len(comms_r15)} comms)", "OK", time.perf_counter() - t1)
 
     # STEP 3: Export Top Actors CSV (dengan alias pendek User_01 dst agar mudah dibaca di tabel)
     t2 = time.perf_counter()
@@ -135,11 +234,14 @@ def main():
     for node in G.nodes():
         records.append({
             "hashed_user_id": node,
+            "community_id": node_to_comm.get(node, -1),
             "dominant_stance": G.nodes[node].get("stance", "Neutral"),
             "replies_received_in_deg": G.in_degree(node),
             "replies_sent_out_deg": G.out_degree(node),
             "in_degree_centrality": round(in_deg[node], 6),
+            "out_degree_centrality": round(out_deg[node], 6),
             "betweenness_centrality": round(betweenness[node], 6),
+            "eigenvector_centrality": round(eigenvector[node], 6),
             "pagerank": round(pagerank[node], 6),
         })
     sna_df = pd.DataFrame(records).sort_values(by="pagerank", ascending=False).reset_index(drop=True)
@@ -262,8 +364,12 @@ def main():
         "sna_nodes": G.number_of_nodes(),
         "sna_edges": G.number_of_edges(),
         "sna_giant_component_nodes": len(largest_cc),
+        "sna_wcc_count": num_wcc,
+        "sna_scc_count": num_scc,
         "sna_density": round(float(density), 6),
         "sna_stance_assortativity": round(float(assortativity), 4),
+        "sna_community_comparison": integration_findings["community_comparison"],
+        "sna_integration_findings": integration_findings["finding_2_central_and_bridge_vs_peripheral_dissatisfied_pct"],
         "sna_completed_at_utc": datetime.now(timezone.utc).isoformat(),
     })
     with open(MANIFEST_FILE, "w", encoding="utf-8") as f:

@@ -1,0 +1,32 @@
+Model,Params,Val_Macro_F1
+TF-IDF + Logistic Regression,"C=0.3, ngram=(1, 1)",41.31
+TF-IDF + Logistic Regression,"C=0.3, ngram=(1, 2)",42.61
+TF-IDF + Logistic Regression,"C=1.0, ngram=(1, 1)",43.68
+TF-IDF + Logistic Regression,"C=1.0, ngram=(1, 2)",45.97
+TF-IDF + Logistic Regression,"C=3.0, ngram=(1, 1)",44.09
+TF-IDF + Logistic Regression,"C=3.0, ngram=(1, 2)",43.81
+TF-IDF + Linear SVM,"C=0.25, ngram=(1, 1)",39.55
+TF-IDF + Linear SVM,"C=0.25, ngram=(1, 2)",41.77
+TF-IDF + Linear SVM,"C=0.5, ngram=(1, 1)",37.89
+TF-IDF + Linear SVM,"C=0.5, ngram=(1, 2)",41.75
+TF-IDF + Linear SVM,"C=1.0, ngram=(1, 1)",36.64
+TF-IDF + Linear SVM,"C=1.0, ngram=(1, 2)",39.95
+TF-IDF + Random Forest,"n_estimators=150, max_depth=20",36.13
+TF-IDF + Random Forest,"n_estimators=150, max_depth=None",39.19
+TF-IDF + Random Forest,"n_estimators=300, max_depth=20",36.92
+TF-IDF + Random Forest,"n_estimators=300, max_depth=None",39.89
+RNN (BiLSTM),"trial=1: {'lr': 0.001, 'hidden_dim': 128, 'dropout': 0.3, 'batch_size': 64, 'epochs': 6}",34.13
+RNN (BiLSTM),"trial=2: {'lr': 0.002, 'hidden_dim': 128, 'dropout': 0.4, 'batch_size': 64, 'epochs': 6}",34.05
+RNN (BiLSTM),"trial=3: {'lr': 0.0005, 'hidden_dim': 192, 'dropout': 0.3, 'batch_size': 64, 'epochs': 7}",29.9
+RNN (BiLSTM),"trial=4: {'lr': 0.001, 'hidden_dim': 192, 'dropout': 0.5, 'batch_size': 32, 'epochs': 6}",35.33
+RNN (BiLSTM),"trial=5: {'lr': 0.0015, 'hidden_dim': 128, 'dropout': 0.3, 'batch_size': 32, 'epochs': 7}",36.69
+Transformer (distilroberta-base),"trial=1: {'lr': 2e-05, 'batch_size': 16, 'epochs': 2, 'weight_decay': 0.01}",53.38
+Transformer (distilroberta-base),"trial=2: {'lr': 3e-05, 'batch_size': 16, 'epochs': 2, 'weight_decay': 0.01}",53.75
+Transformer (distilroberta-base),"trial=3: {'lr': 2e-05, 'batch_size': 16, 'epochs': 3, 'weight_decay': 0.01}",54.1
+Transformer (distilroberta-base),"trial=4: {'lr': 3e-05, 'batch_size': 16, 'epochs': 3, 'weight_decay': 0.05}",53.2
+Transformer (distilroberta-base),"trial=5: {'lr': 5e-05, 'batch_size': 32, 'epochs': 3, 'weight_decay': 0.01}",53.4
+Transformer (bert-base-uncased),"trial=1: {'lr': 2e-05, 'batch_size': 16, 'epochs': 2, 'weight_decay': 0.01}",53.88
+Transformer (bert-base-uncased),"trial=2: {'lr': 3e-05, 'batch_size': 16, 'epochs': 2, 'weight_decay': 0.01}",50.98
+Transformer (bert-base-uncased),"trial=3: {'lr': 2e-05, 'batch_size': 16, 'epochs': 3, 'weight_decay': 0.01}",51.45
+Transformer (bert-base-uncased),"trial=4: {'lr': 3e-05, 'batch_size': 16, 'epochs': 3, 'weight_decay': 0.05}",52.08
+Transformer (bert-base-uncased),"trial=5: {'lr': 5e-05, 'batch_size': 32, 'epochs': 3, 'weight_decay': 0.01}",53.06

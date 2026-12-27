@@ -1,0 +1,25 @@
+Model,Class,Precision,Recall,F1,Support
+TF-IDF + Logistic Regression,Dissatisfied,29.41,53.03,37.84,66
+TF-IDF + Logistic Regression,Satisfied,33.33,28.0,30.43,25
+TF-IDF + Logistic Regression,Resigned/Lock-in,33.33,11.11,16.67,9
+TF-IDF + Logistic Regression,Neutral,71.34,56.0,62.75,200
+TF-IDF + Linear SVM,Dissatisfied,30.08,56.06,39.15,66
+TF-IDF + Linear SVM,Satisfied,16.67,4.0,6.45,25
+TF-IDF + Linear SVM,Resigned/Lock-in,0.0,0.0,0.0,9
+TF-IDF + Linear SVM,Neutral,69.59,59.5,64.15,200
+TF-IDF + Random Forest,Dissatisfied,28.97,63.64,39.81,66
+TF-IDF + Random Forest,Satisfied,20.0,4.0,6.67,25
+TF-IDF + Random Forest,Resigned/Lock-in,0.0,0.0,0.0,9
+TF-IDF + Random Forest,Neutral,69.33,52.0,59.43,200
+RNN (BiLSTM),Dissatisfied,30.71,59.09,40.41,66
+RNN (BiLSTM),Satisfied,24.14,28.0,25.93,25
+RNN (BiLSTM),Resigned/Lock-in,16.67,11.11,13.33,9
+RNN (BiLSTM),Neutral,72.46,50.0,59.17,200
+Transformer (distilroberta-base),Dissatisfied,44.19,57.58,50.0,66
+Transformer (distilroberta-base),Satisfied,31.25,40.0,35.09,25
+Transformer (distilroberta-base),Resigned/Lock-in,12.5,11.11,11.76,9
+Transformer (distilroberta-base),Neutral,78.74,68.5,73.26,200
+Transformer (bert-base-uncased),Dissatisfied,38.89,42.42,40.58,66
+Transformer (bert-base-uncased),Satisfied,26.83,44.0,33.33,25
+Transformer (bert-base-uncased),Resigned/Lock-in,20.0,22.22,21.05,9
+Transformer (bert-base-uncased),Neutral,76.27,67.5,71.62,200

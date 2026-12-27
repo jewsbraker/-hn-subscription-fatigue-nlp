@@ -1,0 +1,7 @@
+Model,Family,Accuracy,Macro_F1,Weighted_F1,Train_Time_s,Latency_ms_per_sample
+Transformer (distilroberta-base),Transformer,62.0,42.53,63.12,229.95,2.658
+Transformer (bert-base-uncased),Transformer,58.67,41.65,60.08,282.07,6.485
+TF-IDF + Logistic Regression,Classical,51.67,36.92,53.19,3.62,0.165
+RNN (BiLSTM),RNN,49.0,34.71,50.9,15.53,0.066
+TF-IDF + Linear SVM,Classical,52.33,27.44,51.92,3.0,0.173
+TF-IDF + Random Forest,Classical,49.0,26.48,48.93,36.51,1.006
